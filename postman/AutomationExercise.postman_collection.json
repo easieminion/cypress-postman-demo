@@ -1,0 +1,972 @@
+{
+  "info": {
+    "name": "AutomationExercise API Tests",
+    "_postman_id": "5b1f6a8e-2c1d-4c8e-9a51-0d7c3e2f4a10",
+    "description": "API tests for https://automationexercise.com/api_list. The API always answers with HTTP 200 and puts the real status in the JSON body as responseCode, so tests check responseCode.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Checks that run after every request in the collection.",
+          "pm.test('HTTP status is 200', () => pm.response.to.have.status(200));",
+          "pm.test('response time is under 5 seconds', () => pm.expect(pm.response.responseTime).to.be.below(5000));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "API01 Get all products",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// API01 Get all products: Returns the full product list.",
+                  "// The API always returns HTTP 200; the real status is in json.responseCode.",
+                  "const json = JSON.parse(pm.response.text());",
+                  "pm.test('responseCode is 200', () => pm.expect(json.responseCode).to.eql(200));",
+                  "pm.test('products is a non-empty array', () => pm.expect(json.products).to.be.an('array').that.is.not.empty);",
+                  "pm.test('each product has a name and a price', () => json.products.forEach(p => pm.expect(p).to.include.keys('name', 'price')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/productsList",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productsList"
+              ]
+            },
+            "description": "Returns the full product list."
+          }
+        },
+        {
+          "name": "API02 POST to products list is not allowed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// API02 POST to products list is not allowed: Negative test: wrong HTTP method.",
+                  "// The API always returns HTTP 200; the real status is in json.responseCode.",
+                  "const json = JSON.parse(pm.response.text());",
+                  "pm.test('responseCode is 405', () => pm.expect(json.responseCode).to.eql(405));",
+                  "pm.test('message is \"This request method is not supported.\"', () => pm.expect(json.message).to.eql(\"This request method is not supported.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/productsList",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "productsList"
+              ]
+            },
+            "description": "Negative test: wrong HTTP method."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Brands",
+      "item": [
+        {
+          "name": "API03 Get all brands",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// API03 Get all brands: Returns all brands.",
+                  "// The API always returns HTTP 200; the real status is in json.responseCode.",
+                  "const json = JSON.parse(pm.response.text());",
+                  "pm.test('responseCode is 200', () => pm.expect(json.responseCode).to.eql(200));",
+                  "pm.test('brands is a non-empty array', () => pm.expect(json.brands).to.be.an('array').that.is.not.empty);",
+                  "pm.test('Polo is one of the brands', () => pm.expect(json.brands.map(b => b.brand)).to.include('Polo'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/brandsList",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "brandsList"
+              ]
+            },
+            "description": "Returns all brands."
+          }
+        },
+        {
+          "name": "API04 PUT to brands list is not allowed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// API04 PUT to brands list is not allowed: Negative test: wrong HTTP method.",
+                  "// The API always returns HTTP 200; the real status is in json.responseCode.",
+                  "const json = JSON.parse(pm.response.text());",
+                  "pm.test('responseCode is 405', () => pm.expect(json.responseCode).to.eql(405));",
+                  "pm.test('message is \"This request method is not supported.\"', () => pm.expect(json.message).to.eql(\"This request method is not supported.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/brandsList",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "brandsList"
+              ]
+            },
+            "description": "Negative test: wrong HTTP method."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search",
+      "item": [
+        {
+          "name": "API05 Search products by keyword",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// API05 Search products by keyword: Search with search_product=top.",
+                  "// The API always returns HTTP 200; the real status is in json.responseCode.",
+                  "const json = JSON.parse(pm.response.text());",
+                  "pm.test('responseCode is 200', () => pm.expect(json.responseCode).to.eql(200));",
+                  "pm.test('returns at least one product', () => pm.expect(json.products).to.be.an('array').that.is.not.empty);",
+                  "pm.test('first result matches the keyword', () => pm.expect(json.products[0].name.toLowerCase()).to.include(pm.environment.get('searchTerm')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/searchProduct",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "searchProduct"
+              ]
+            },
+            "description": "Search with search_product=top.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "search_product",
+                  "value": "{{searchTerm}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API06 Search without the search parameter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// API06 Search without the search parameter: Negative test: missing parameter.",
+                  "// The API always returns HTTP 200; the real status is in json.responseCode.",
+                  "const json = JSON.parse(pm.response.text());",
+                  "pm.test('responseCode is 400', () => pm.expect(json.responseCode).to.eql(400));",
+                  "pm.test('message is \"Bad request, search_product parameter is missing in POST request.\"', () => pm.expect(json.message).to.eql(\"Bad request, search_product parameter is missing in POST request.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/searchProduct",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "searchProduct"
+              ]
+            },
+            "description": "Negative test: missing parameter.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "User account lifecycle",
+      "description": "Runs in order: create, verify, read, update, delete.",
+      "item": [
+        {
+          "name": "API07 Create account",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Unique email per run, so the collection can run again and again.",
+                  "pm.environment.set('userEmail', `newman.${Date.now()}@example.com`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// API07 Create account: Creates a user with a unique email for this run.",
+                  "// The API always returns HTTP 200; the real status is in json.responseCode.",
+                  "const json = JSON.parse(pm.response.text());",
+                  "pm.test('responseCode is 201', () => pm.expect(json.responseCode).to.eql(201));",
+                  "pm.test('message is \"User created!\"', () => pm.expect(json.message).to.eql(\"User created!\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/createAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "createAccount"
+              ]
+            },
+            "description": "Creates a user with a unique email for this run.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "{{userName}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "{{userEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{userPassword}}",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Mrs",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_date",
+                  "value": "15",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_month",
+                  "value": "June",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_year",
+                  "value": "1995",
+                  "type": "text"
+                },
+                {
+                  "key": "firstname",
+                  "value": "Demo",
+                  "type": "text"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Tester",
+                  "type": "text"
+                },
+                {
+                  "key": "company",
+                  "value": "QA Demo Inc",
+                  "type": "text"
+                },
+                {
+                  "key": "address1",
+                  "value": "100 King Street West",
+                  "type": "text"
+                },
+                {
+                  "key": "address2",
+                  "value": "Suite 5",
+                  "type": "text"
+                },
+                {
+                  "key": "country",
+                  "value": "Canada",
+                  "type": "text"
+                },
+                {
+                  "key": "zipcode",
+                  "value": "M5X1A9",
+                  "type": "text"
+                },
+                {
+                  "key": "state",
+                  "value": "Ontario",
+                  "type": "text"
+                },
+                {
+                  "key": "city",
+                  "value": "Toronto",
+                  "type": "text"
+                },
+                {
+                  "key": "mobile_number",
+                  "value": "4165550123",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API08 Create account with an existing email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// API08 Create account with an existing email: Negative test: duplicate email.",
+                  "// The API always returns HTTP 200; the real status is in json.responseCode.",
+                  "const json = JSON.parse(pm.response.text());",
+                  "pm.test('responseCode is 400', () => pm.expect(json.responseCode).to.eql(400));",
+                  "pm.test('message is \"Email already exists!\"', () => pm.expect(json.message).to.eql(\"Email already exists!\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/createAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "createAccount"
+              ]
+            },
+            "description": "Negative test: duplicate email.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "{{userName}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "{{userEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{userPassword}}",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Mrs",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_date",
+                  "value": "15",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_month",
+                  "value": "June",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_year",
+                  "value": "1995",
+                  "type": "text"
+                },
+                {
+                  "key": "firstname",
+                  "value": "Demo",
+                  "type": "text"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Tester",
+                  "type": "text"
+                },
+                {
+                  "key": "company",
+                  "value": "QA Demo Inc",
+                  "type": "text"
+                },
+                {
+                  "key": "address1",
+                  "value": "100 King Street West",
+                  "type": "text"
+                },
+                {
+                  "key": "address2",
+                  "value": "Suite 5",
+                  "type": "text"
+                },
+                {
+                  "key": "country",
+                  "value": "Canada",
+                  "type": "text"
+                },
+                {
+                  "key": "zipcode",
+                  "value": "M5X1A9",
+                  "type": "text"
+                },
+                {
+                  "key": "state",
+                  "value": "Ontario",
+                  "type": "text"
+                },
+                {
+                  "key": "city",
+                  "value": "Toronto",
+                  "type": "text"
+                },
+                {
+                  "key": "mobile_number",
+                  "value": "4165550123",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API09 Verify login with valid details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// API09 Verify login with valid details: Valid email and password.",
+                  "// The API always returns HTTP 200; the real status is in json.responseCode.",
+                  "const json = JSON.parse(pm.response.text());",
+                  "pm.test('responseCode is 200', () => pm.expect(json.responseCode).to.eql(200));",
+                  "pm.test('message is \"User exists!\"', () => pm.expect(json.message).to.eql(\"User exists!\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/verifyLogin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "verifyLogin"
+              ]
+            },
+            "description": "Valid email and password.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{userEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{userPassword}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API10 Verify login without email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// API10 Verify login without email: Negative test: missing email.",
+                  "// The API always returns HTTP 200; the real status is in json.responseCode.",
+                  "const json = JSON.parse(pm.response.text());",
+                  "pm.test('responseCode is 400', () => pm.expect(json.responseCode).to.eql(400));",
+                  "pm.test('message is \"Bad request, email or password parameter is missing in POST request.\"', () => pm.expect(json.message).to.eql(\"Bad request, email or password parameter is missing in POST request.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/verifyLogin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "verifyLogin"
+              ]
+            },
+            "description": "Negative test: missing email.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "password",
+                  "value": "{{userPassword}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API11 DELETE to verify login is not allowed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// API11 DELETE to verify login is not allowed: Negative test: wrong HTTP method.",
+                  "// The API always returns HTTP 200; the real status is in json.responseCode.",
+                  "const json = JSON.parse(pm.response.text());",
+                  "pm.test('responseCode is 405', () => pm.expect(json.responseCode).to.eql(405));",
+                  "pm.test('message is \"This request method is not supported.\"', () => pm.expect(json.message).to.eql(\"This request method is not supported.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/verifyLogin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "verifyLogin"
+              ]
+            },
+            "description": "Negative test: wrong HTTP method."
+          }
+        },
+        {
+          "name": "API12 Verify login with a wrong password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// API12 Verify login with a wrong password: Negative test: invalid credentials.",
+                  "// The API always returns HTTP 200; the real status is in json.responseCode.",
+                  "const json = JSON.parse(pm.response.text());",
+                  "pm.test('responseCode is 404', () => pm.expect(json.responseCode).to.eql(404));",
+                  "pm.test('message is \"User not found!\"', () => pm.expect(json.message).to.eql(\"User not found!\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/verifyLogin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "verifyLogin"
+              ]
+            },
+            "description": "Negative test: invalid credentials.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{userEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "WrongPassword!",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API13 Get user details by email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// API13 Get user details by email: Reads back the created user.",
+                  "// The API always returns HTTP 200; the real status is in json.responseCode.",
+                  "const json = JSON.parse(pm.response.text());",
+                  "pm.test('responseCode is 200', () => pm.expect(json.responseCode).to.eql(200));",
+                  "pm.test('returns the user that was created', () => pm.expect(json.user.email).to.eql(pm.environment.get('userEmail')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/getUserDetailByEmail?email={{userEmail}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "getUserDetailByEmail"
+              ]
+            },
+            "description": "Reads back the created user."
+          }
+        },
+        {
+          "name": "API14 Update account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// API14 Update account: Changes the user's city.",
+                  "// The API always returns HTTP 200; the real status is in json.responseCode.",
+                  "const json = JSON.parse(pm.response.text());",
+                  "pm.test('responseCode is 200', () => pm.expect(json.responseCode).to.eql(200));",
+                  "pm.test('message is \"User updated!\"', () => pm.expect(json.message).to.eql(\"User updated!\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/updateAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "updateAccount"
+              ]
+            },
+            "description": "Changes the user's city.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "{{userName}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "{{userEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{userPassword}}",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Mrs",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_date",
+                  "value": "15",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_month",
+                  "value": "June",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_year",
+                  "value": "1995",
+                  "type": "text"
+                },
+                {
+                  "key": "firstname",
+                  "value": "Demo",
+                  "type": "text"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Tester",
+                  "type": "text"
+                },
+                {
+                  "key": "company",
+                  "value": "QA Demo Inc",
+                  "type": "text"
+                },
+                {
+                  "key": "address1",
+                  "value": "100 King Street West",
+                  "type": "text"
+                },
+                {
+                  "key": "address2",
+                  "value": "Suite 5",
+                  "type": "text"
+                },
+                {
+                  "key": "country",
+                  "value": "Canada",
+                  "type": "text"
+                },
+                {
+                  "key": "zipcode",
+                  "value": "M5X1A9",
+                  "type": "text"
+                },
+                {
+                  "key": "state",
+                  "value": "British Columbia",
+                  "type": "text"
+                },
+                {
+                  "key": "city",
+                  "value": "Vancouver",
+                  "type": "text"
+                },
+                {
+                  "key": "mobile_number",
+                  "value": "4165550123",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API15 Get user details shows the update",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// API15 Get user details shows the update: Confirms the update was saved.",
+                  "// The API always returns HTTP 200; the real status is in json.responseCode.",
+                  "const json = JSON.parse(pm.response.text());",
+                  "pm.test('responseCode is 200', () => pm.expect(json.responseCode).to.eql(200));",
+                  "pm.test('city was updated to Vancouver', () => pm.expect(json.user.city).to.eql('Vancouver'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/getUserDetailByEmail?email={{userEmail}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "getUserDetailByEmail"
+              ]
+            },
+            "description": "Confirms the update was saved."
+          }
+        },
+        {
+          "name": "API16 Delete account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// API16 Delete account: Removes the test user.",
+                  "// The API always returns HTTP 200; the real status is in json.responseCode.",
+                  "const json = JSON.parse(pm.response.text());",
+                  "pm.test('responseCode is 200', () => pm.expect(json.responseCode).to.eql(200));",
+                  "pm.test('message is \"Account deleted!\"', () => pm.expect(json.message).to.eql(\"Account deleted!\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/deleteAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "deleteAccount"
+              ]
+            },
+            "description": "Removes the test user.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{userEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{userPassword}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API17 Verify login after delete fails",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// API17 Verify login after delete fails: Confirms the user no longer exists.",
+                  "// The API always returns HTTP 200; the real status is in json.responseCode.",
+                  "const json = JSON.parse(pm.response.text());",
+                  "pm.test('responseCode is 404', () => pm.expect(json.responseCode).to.eql(404));",
+                  "pm.test('message is \"User not found!\"', () => pm.expect(json.message).to.eql(\"User not found!\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/verifyLogin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "verifyLogin"
+              ]
+            },
+            "description": "Confirms the user no longer exists.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{userEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{userPassword}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
