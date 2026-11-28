@@ -709,6 +709,12 @@
               "path": [
                 "api",
                 "getUserDetailByEmail"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "{{userEmail}}"
+                }
               ]
             },
             "description": "Reads back the created user."
@@ -865,6 +871,12 @@
               "path": [
                 "api",
                 "getUserDetailByEmail"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "{{userEmail}}"
+                }
               ]
             },
             "description": "Confirms the update was saved."

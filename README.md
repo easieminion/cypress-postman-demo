@@ -5,7 +5,7 @@ End-to-end **UI tests with Cypress** and **API tests with Postman/Newman** for t
 
 | Suite | Tool | Tests | Report |
 |---|---|---|---|
-| UI | Cypress 13, page objects, fixtures | 18 test cases in 6 specs | Mochawesome HTML + video per spec |
+| UI | Cypress 16, page objects, fixtures | 18 test cases in 6 specs | Mochawesome HTML + video per spec |
 | API | Postman collection, run with Newman | 17 requests, about 70 checks | htmlextra HTML |
 
 ## What's covered
@@ -81,7 +81,7 @@ Every request also checks HTTP 200 and a response time under 5 seconds.
 
 ## Run it locally
 
-Requires [Node.js](https://nodejs.org) 18 or newer.
+Requires [Node.js](https://nodejs.org) 22 or newer.
 
 ```bash
 npm install
