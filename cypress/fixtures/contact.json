@@ -1,0 +1,6 @@
+{
+  "name": "Demo Tester",
+  "email": "demo.tester@example.com",
+  "subject": "Question about an order",
+  "message": "Hello, this message was sent by an automated Cypress test."
+}

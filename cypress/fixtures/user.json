@@ -1,0 +1,18 @@
+{
+  "name": "Demo Tester",
+  "password": "Test@12345",
+  "title": "Mrs",
+  "birth_date": "15",
+  "birth_month": "6",
+  "birth_year": "1995",
+  "firstname": "Demo",
+  "lastname": "Tester",
+  "company": "QA Demo Inc",
+  "address1": "100 King Street West",
+  "address2": "Suite 5",
+  "country": "Canada",
+  "state": "Ontario",
+  "city": "Toronto",
+  "zipcode": "M5X1A9",
+  "mobile_number": "4165550123"
+}
