@@ -32,7 +32,7 @@
                 "exec": [
                   "// API01 Get all products: Returns the full product list.",
                   "// The API always returns HTTP 200; the real status is in json.responseCode.",
-                  "const json = JSON.parse(pm.response.text());",
+                  "const body = pm.response.text(); if (body.trim().startsWith('<')) throw new Error('Server returned an HTML page instead of JSON. automationexercise.com is probably down or blocking this runner; re-run the job later.'); const json = JSON.parse(body);",
                   "pm.test('responseCode is 200', () => pm.expect(json.responseCode).to.eql(200));",
                   "pm.test('products is a non-empty array', () => pm.expect(json.products).to.be.an('array').that.is.not.empty);",
                   "pm.test('each product has a name and a price', () => json.products.forEach(p => pm.expect(p).to.include.keys('name', 'price')));"
@@ -66,7 +66,7 @@
                 "exec": [
                   "// API02 POST to products list is not allowed: Negative test: wrong HTTP method.",
                   "// The API always returns HTTP 200; the real status is in json.responseCode.",
-                  "const json = JSON.parse(pm.response.text());",
+                  "const body = pm.response.text(); if (body.trim().startsWith('<')) throw new Error('Server returned an HTML page instead of JSON. automationexercise.com is probably down or blocking this runner; re-run the job later.'); const json = JSON.parse(body);",
                   "pm.test('responseCode is 405', () => pm.expect(json.responseCode).to.eql(405));",
                   "pm.test('message is \"This request method is not supported.\"', () => pm.expect(json.message).to.eql(\"This request method is not supported.\"));"
                 ]
@@ -104,7 +104,7 @@
                 "exec": [
                   "// API03 Get all brands: Returns all brands.",
                   "// The API always returns HTTP 200; the real status is in json.responseCode.",
-                  "const json = JSON.parse(pm.response.text());",
+                  "const body = pm.response.text(); if (body.trim().startsWith('<')) throw new Error('Server returned an HTML page instead of JSON. automationexercise.com is probably down or blocking this runner; re-run the job later.'); const json = JSON.parse(body);",
                   "pm.test('responseCode is 200', () => pm.expect(json.responseCode).to.eql(200));",
                   "pm.test('brands is a non-empty array', () => pm.expect(json.brands).to.be.an('array').that.is.not.empty);",
                   "pm.test('Polo is one of the brands', () => pm.expect(json.brands.map(b => b.brand)).to.include('Polo'));"
@@ -138,7 +138,7 @@
                 "exec": [
                   "// API04 PUT to brands list is not allowed: Negative test: wrong HTTP method.",
                   "// The API always returns HTTP 200; the real status is in json.responseCode.",
-                  "const json = JSON.parse(pm.response.text());",
+                  "const body = pm.response.text(); if (body.trim().startsWith('<')) throw new Error('Server returned an HTML page instead of JSON. automationexercise.com is probably down or blocking this runner; re-run the job later.'); const json = JSON.parse(body);",
                   "pm.test('responseCode is 405', () => pm.expect(json.responseCode).to.eql(405));",
                   "pm.test('message is \"This request method is not supported.\"', () => pm.expect(json.message).to.eql(\"This request method is not supported.\"));"
                 ]
@@ -176,7 +176,7 @@
                 "exec": [
                   "// API05 Search products by keyword: Search with search_product=top.",
                   "// The API always returns HTTP 200; the real status is in json.responseCode.",
-                  "const json = JSON.parse(pm.response.text());",
+                  "const body = pm.response.text(); if (body.trim().startsWith('<')) throw new Error('Server returned an HTML page instead of JSON. automationexercise.com is probably down or blocking this runner; re-run the job later.'); const json = JSON.parse(body);",
                   "pm.test('responseCode is 200', () => pm.expect(json.responseCode).to.eql(200));",
                   "pm.test('returns at least one product', () => pm.expect(json.products).to.be.an('array').that.is.not.empty);",
                   "pm.test('first result matches the keyword', () => pm.expect(json.products[0].name.toLowerCase()).to.include(pm.environment.get('searchTerm')));"
@@ -220,7 +220,7 @@
                 "exec": [
                   "// API06 Search without the search parameter: Negative test: missing parameter.",
                   "// The API always returns HTTP 200; the real status is in json.responseCode.",
-                  "const json = JSON.parse(pm.response.text());",
+                  "const body = pm.response.text(); if (body.trim().startsWith('<')) throw new Error('Server returned an HTML page instead of JSON. automationexercise.com is probably down or blocking this runner; re-run the job later.'); const json = JSON.parse(body);",
                   "pm.test('responseCode is 400', () => pm.expect(json.responseCode).to.eql(400));",
                   "pm.test('message is \"Bad request, search_product parameter is missing in POST request.\"', () => pm.expect(json.message).to.eql(\"Bad request, search_product parameter is missing in POST request.\"));"
                 ]
@@ -273,7 +273,7 @@
                 "exec": [
                   "// API07 Create account: Creates a user with a unique email for this run.",
                   "// The API always returns HTTP 200; the real status is in json.responseCode.",
-                  "const json = JSON.parse(pm.response.text());",
+                  "const body = pm.response.text(); if (body.trim().startsWith('<')) throw new Error('Server returned an HTML page instead of JSON. automationexercise.com is probably down or blocking this runner; re-run the job later.'); const json = JSON.parse(body);",
                   "pm.test('responseCode is 201', () => pm.expect(json.responseCode).to.eql(201));",
                   "pm.test('message is \"User created!\"', () => pm.expect(json.message).to.eql(\"User created!\"));"
                 ]
@@ -396,7 +396,7 @@
                 "exec": [
                   "// API08 Create account with an existing email: Negative test: duplicate email.",
                   "// The API always returns HTTP 200; the real status is in json.responseCode.",
-                  "const json = JSON.parse(pm.response.text());",
+                  "const body = pm.response.text(); if (body.trim().startsWith('<')) throw new Error('Server returned an HTML page instead of JSON. automationexercise.com is probably down or blocking this runner; re-run the job later.'); const json = JSON.parse(body);",
                   "pm.test('responseCode is 400', () => pm.expect(json.responseCode).to.eql(400));",
                   "pm.test('message is \"Email already exists!\"', () => pm.expect(json.message).to.eql(\"Email already exists!\"));"
                 ]
@@ -519,7 +519,7 @@
                 "exec": [
                   "// API09 Verify login with valid details: Valid email and password.",
                   "// The API always returns HTTP 200; the real status is in json.responseCode.",
-                  "const json = JSON.parse(pm.response.text());",
+                  "const body = pm.response.text(); if (body.trim().startsWith('<')) throw new Error('Server returned an HTML page instead of JSON. automationexercise.com is probably down or blocking this runner; re-run the job later.'); const json = JSON.parse(body);",
                   "pm.test('responseCode is 200', () => pm.expect(json.responseCode).to.eql(200));",
                   "pm.test('message is \"User exists!\"', () => pm.expect(json.message).to.eql(\"User exists!\"));"
                 ]
@@ -567,7 +567,7 @@
                 "exec": [
                   "// API10 Verify login without email: Negative test: missing email.",
                   "// The API always returns HTTP 200; the real status is in json.responseCode.",
-                  "const json = JSON.parse(pm.response.text());",
+                  "const body = pm.response.text(); if (body.trim().startsWith('<')) throw new Error('Server returned an HTML page instead of JSON. automationexercise.com is probably down or blocking this runner; re-run the job later.'); const json = JSON.parse(body);",
                   "pm.test('responseCode is 400', () => pm.expect(json.responseCode).to.eql(400));",
                   "pm.test('message is \"Bad request, email or password parameter is missing in POST request.\"', () => pm.expect(json.message).to.eql(\"Bad request, email or password parameter is missing in POST request.\"));"
                 ]
@@ -610,7 +610,7 @@
                 "exec": [
                   "// API11 DELETE to verify login is not allowed: Negative test: wrong HTTP method.",
                   "// The API always returns HTTP 200; the real status is in json.responseCode.",
-                  "const json = JSON.parse(pm.response.text());",
+                  "const body = pm.response.text(); if (body.trim().startsWith('<')) throw new Error('Server returned an HTML page instead of JSON. automationexercise.com is probably down or blocking this runner; re-run the job later.'); const json = JSON.parse(body);",
                   "pm.test('responseCode is 405', () => pm.expect(json.responseCode).to.eql(405));",
                   "pm.test('message is \"This request method is not supported.\"', () => pm.expect(json.message).to.eql(\"This request method is not supported.\"));"
                 ]
@@ -643,7 +643,7 @@
                 "exec": [
                   "// API12 Verify login with a wrong password: Negative test: invalid credentials.",
                   "// The API always returns HTTP 200; the real status is in json.responseCode.",
-                  "const json = JSON.parse(pm.response.text());",
+                  "const body = pm.response.text(); if (body.trim().startsWith('<')) throw new Error('Server returned an HTML page instead of JSON. automationexercise.com is probably down or blocking this runner; re-run the job later.'); const json = JSON.parse(body);",
                   "pm.test('responseCode is 404', () => pm.expect(json.responseCode).to.eql(404));",
                   "pm.test('message is \"User not found!\"', () => pm.expect(json.message).to.eql(\"User not found!\"));"
                 ]
@@ -691,7 +691,7 @@
                 "exec": [
                   "// API13 Get user details by email: Reads back the created user.",
                   "// The API always returns HTTP 200; the real status is in json.responseCode.",
-                  "const json = JSON.parse(pm.response.text());",
+                  "const body = pm.response.text(); if (body.trim().startsWith('<')) throw new Error('Server returned an HTML page instead of JSON. automationexercise.com is probably down or blocking this runner; re-run the job later.'); const json = JSON.parse(body);",
                   "pm.test('responseCode is 200', () => pm.expect(json.responseCode).to.eql(200));",
                   "pm.test('returns the user that was created', () => pm.expect(json.user.email).to.eql(pm.environment.get('userEmail')));"
                 ]
@@ -730,7 +730,7 @@
                 "exec": [
                   "// API14 Update account: Changes the user's city.",
                   "// The API always returns HTTP 200; the real status is in json.responseCode.",
-                  "const json = JSON.parse(pm.response.text());",
+                  "const body = pm.response.text(); if (body.trim().startsWith('<')) throw new Error('Server returned an HTML page instead of JSON. automationexercise.com is probably down or blocking this runner; re-run the job later.'); const json = JSON.parse(body);",
                   "pm.test('responseCode is 200', () => pm.expect(json.responseCode).to.eql(200));",
                   "pm.test('message is \"User updated!\"', () => pm.expect(json.message).to.eql(\"User updated!\"));"
                 ]
@@ -853,7 +853,7 @@
                 "exec": [
                   "// API15 Get user details shows the update: Confirms the update was saved.",
                   "// The API always returns HTTP 200; the real status is in json.responseCode.",
-                  "const json = JSON.parse(pm.response.text());",
+                  "const body = pm.response.text(); if (body.trim().startsWith('<')) throw new Error('Server returned an HTML page instead of JSON. automationexercise.com is probably down or blocking this runner; re-run the job later.'); const json = JSON.parse(body);",
                   "pm.test('responseCode is 200', () => pm.expect(json.responseCode).to.eql(200));",
                   "pm.test('city was updated to Vancouver', () => pm.expect(json.user.city).to.eql('Vancouver'));"
                 ]
@@ -892,7 +892,7 @@
                 "exec": [
                   "// API16 Delete account: Removes the test user.",
                   "// The API always returns HTTP 200; the real status is in json.responseCode.",
-                  "const json = JSON.parse(pm.response.text());",
+                  "const body = pm.response.text(); if (body.trim().startsWith('<')) throw new Error('Server returned an HTML page instead of JSON. automationexercise.com is probably down or blocking this runner; re-run the job later.'); const json = JSON.parse(body);",
                   "pm.test('responseCode is 200', () => pm.expect(json.responseCode).to.eql(200));",
                   "pm.test('message is \"Account deleted!\"', () => pm.expect(json.message).to.eql(\"Account deleted!\"));"
                 ]
@@ -940,7 +940,7 @@
                 "exec": [
                   "// API17 Verify login after delete fails: Confirms the user no longer exists.",
                   "// The API always returns HTTP 200; the real status is in json.responseCode.",
-                  "const json = JSON.parse(pm.response.text());",
+                  "const body = pm.response.text(); if (body.trim().startsWith('<')) throw new Error('Server returned an HTML page instead of JSON. automationexercise.com is probably down or blocking this runner; re-run the job later.'); const json = JSON.parse(body);",
                   "pm.test('responseCode is 404', () => pm.expect(json.responseCode).to.eql(404));",
                   "pm.test('message is \"User not found!\"', () => pm.expect(json.message).to.eql(\"User not found!\"));"
                 ]

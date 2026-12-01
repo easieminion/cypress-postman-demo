@@ -19,7 +19,14 @@ jobs:
       - run: npm ci
         env:
           CYPRESS_INSTALL_BINARY: 0
-      - run: npm run test:api
+      # automationexercise.com sometimes serves an HTML error page for a few minutes.
+      # Retry once after a pause so a short outage doesn't fail the build.
+      - name: Run Postman API tests (one retry)
+        run: |
+          npm run test:api && exit 0
+          echo "::warning::API tests failed, retrying once in 60 seconds"
+          sleep 60
+          npm run test:api
       - uses: actions/upload-artifact@v4
         if: always()
         with:
